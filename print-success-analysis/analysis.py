@@ -154,6 +154,21 @@ R['experiment'] = dict(baseline=s_af, mde=0.05, n_per_arm=int(np.ceil(n_arm)), d
 fm = p.copy(); fm['first_on_mat'] = ~fm.duplicated(['asset_id', 'material_code'])
 fm = fm[fm.known & (fm.seq > 1)].groupby('first_on_mat').succ.mean()
 R['first_on_material'] = dict(first=float(fm[True]), repeat=float(fm[False]))
+
+# ---------- measurement gap (unknown outcomes) ----------
+u = p[p.outcome == 'UNKNOWN']
+R['unk'] = dict(n=len(u), ge15=int((u.dur_h >= 0.25).sum()), lt5=int((u.dur_h < 1 / 12).sum()), med_h=float(u.dur_h.median()),
+                succ_med_h=float(p[p.outcome == 'SUCCESS'].dur_h.median()), fail_med_h=float(p[p.outcome == 'FAILURE'].dur_h.median()),
+                succ_lt5=int((p[p.outcome == 'SUCCESS'].dur_h < 1 / 12).sum()),
+                unk_after_unk=float((p[p.prev_outcome == 'UNKNOWN'].outcome == 'UNKNOWN').mean()),
+                unk_vs_fail=float(len(u) / R['n_fail']))
+# ---------- printer-level test sizing ----------
+pw = NormalIndPower()
+R['test'] = dict(printers_first_fail=int(k[k.fail == 1].asset_id.nunique()),
+                 n_arm_5pp=int(np.ceil(pw.solve_power(proportion_effectsize(s_af + .05, s_af), alpha=.05, power=.8))),
+                 n_arm_10pp=int(np.ceil(pw.solve_power(proportion_effectsize(s_af + .10, s_af), alpha=.05, power=.8))),
+                 power_490=float(pw.power(proportion_effectsize(s_af + .05, s_af), nobs1=490, alpha=.05)),
+                 calls_per_month=int(((k.fail == 1) & (k.prev_outcome == 'FAILURE')).sum()))
 json.dump(R, open('results.json', 'w'), indent=1, default=str)
 
 # ---------- charts ----------

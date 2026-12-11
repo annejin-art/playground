@@ -4,6 +4,10 @@ const fs = require("fs");
 const pptxgen = require("pptxgenjs");
 const { applyTheme } = require(process.argv[2]);
 const R = JSON.parse(fs.readFileSync("results.json", "utf8"));
+const LV = JSON.parse(fs.readFileSync("levers.json", "utf8")); // written by levers.py
+// Realistic capture of each lever's ceiling: assumptions, stated on the lever slide
+const CAP = { cascade: [0.15, 0.35], resin: [0.25, 0.5], unknown_chain: [0.15, 0.35], jobsize: [0.25, 0.5], large_format: [0.25, 0.5], ramp: [0.25, 0.5] };
+const rl = (k) => `${(LV[k].pp * CAP[k][0] * 100).toFixed(1)}–${(LV[k].pp * CAP[k][1] * 100).toFixed(1)} pts`;
 
 // Theme taken from the printer hardware: orange UV cover, black touchscreen, brushed-aluminium base
 const THEME = {
@@ -70,7 +74,6 @@ const note = (s, t) => s.addNotes(t);
 const prev = Object.fromEntries(R.by_prev.map((x) => [String(x.key), x]));
 const sa = prev.SUCCESS.succ, fa = prev.FAILURE.succ, two = R.after_two["11"].succ;
 const c10 = R.concentration[1], wq = R.worst_quintile, la = R.logit_all, lm = R.logit_matched, ex = R.experiment;
-const op = Object.fromEntries(R.opportunity.map((o) => [o.scenario, o]));
 const rig = R.mat_FLRG1011, tou = R.mat_FLTO2002, rb = R.retry_behaviour;
 const eng = R.by_family.find((x) => x.key === "Engineering");
 const known = R.n_success + R.n_fail;
@@ -79,7 +82,7 @@ const ps = Object.fromEntries(R.by_product_set.map((x) => [x.key, x]));
 // ---------- 1. title ----------
 pres.addSection({ title: "Summary" });
 let s = pres.addSlide({ masterName: "Title", sectionTitle: "Summary" });
-s.addText("Failures cluster: one bad print triggers the next", { placeholder: "title" });
+s.addText("Print success: recover the signal, then break the failure chains", { placeholder: "title" });
 s.addText(`October 2026 · ${num(R.rows_print)} SLA print jobs on ${num(R.assets_in_print)} printers\nFor the Chief Revenue Officer and Head of Ops Strategy`, { placeholder: "body" });
 s.addImage({ data: img("form4-series.png"), x: 6.0, y: 1.2, w: 7.1, h: 7.1 * 856 / 1334, objectName: "printer lineup",
   altText: "Three resin 3D printers with orange covers, small to large" });
@@ -87,23 +90,23 @@ note(s, "Purpose: pick at least one go-to-market play or experiment to raise pri
 
 // ---------- 2. exec summary ----------
 s = pres.addSlide({ masterName: "Content", sectionTitle: "Summary" });
-s.addText("Fix the moment after a failure, on the printers that fail most", { placeholder: "title" });
+s.addText("Fix the measurement, then attack repeat failures and engineering resins", { placeholder: "title" });
 [
-  [pct(R.success_rate, 1), "fleet print success rate (known outcomes), roughly flat across October"],
+  [pct(R.success_rate, 1), "fleet print success rate, on jobs with a recorded outcome"],
+  [pct(R.unknown_rate), `of jobs have no recorded outcome: ${R.unk.unk_vs_fail.toFixed(1)}× as many as recorded failures`],
   [pct(fa), `next-print success right after a failure, vs ${pct(sa)} after a success`],
-  [pct(c10.fail_share), `of failures come from ${pct(c10.top)} of printers (${c10.assets})`],
-  [`+${(op.Mid.pp * 100).toFixed(1)} pp`, `mid-case fleet lift if post-failure success reaches ${pct(op.Mid.target)}`],
+  [`+${(LV.all.pp * 100).toFixed(1)} pts`, "the most all identified levers can add, net of overlap: short of a 5-point goal"],
 ].forEach(([b, l], i) => stat(s, 0.6 + i * 3.1, 1.45, 2.8, b, l));
 const ex3 = [
-  ["Failures snowball", `After two failures in a row the next print succeeds ${pct(two)}. ${pct(R.fails_that_follow_fail)} of failures directly follow another failure. Holds with material, size and usage controls (odds ratio ${la.prev_failure.OR.toFixed(1)}).`],
-  ["A few printers drive it", `${pct(R.after_fail_in_top10_share)} of post-failure prints happen on the top-10% printers. Engineering resins, very large jobs and L-format printers raise risk. Industry sector does not, once mix is controlled.`],
-  ["Test first-failure recovery", `Printer-level randomised test: guided recovery after a failed print, expert outreach after a second. About ${num(op.Mid.avoided)} fewer failures a month (mid case). Readout in about ${ex.weeks} weeks.`],
+  ["1 · Recover the missing signal", `${num(R.unk.n)} jobs have no outcome. Most ran about as long as a success (median ${R.unk.med_h.toFixed(1)} h vs ${R.unk.succ_med_h.toFixed(1)} h), so they look like finished prints never recorded. A 5-point goal can't be set or tracked without them.`],
+  ["2 · Repeat-failure intervention", `The biggest lever. After a failure the next print succeeds ${pct(fa)}. Breaking the chain is worth up to +${(LV.cascade.pp * 100).toFixed(1)} pts; realistically +${rl("cascade")}. Test in-app recovery and expert calls by printer.`],
+  ["3 · Engineering-resin support", `The second lever. Rigid 10K (${pct(rig.succ)}) and Tough resins carry up to ${num(LV.resin.avoided)} failures a month (+${(LV.resin.pp * 100).toFixed(1)} pts ceiling). Presets, starter kits and applications support: realistically +${rl("resin")}.`],
 ];
 ex3.forEach(([h, b], i) => {
   const x = 0.6 + i * 4.1;
-  card(s, x, 3.55, 3.85, 3.15, i === 2 ? C.accent1 : C.background2, "summary card " + (i + 1));
-  txt(s, h, { x: x + 0.3, y: 3.8, w: 3.25, h: 0.5, fontSize: 18, bold: true, color: i === 2 ? C.background1 : C.text1, fontFace: THEME.headFontFace });
-  txt(s, b, { x: x + 0.3, y: 4.4, w: 3.25, h: 2.2, fontSize: 14, color: i === 2 ? C.background1 : C.text2 });
+  card(s, x, 3.55, 3.85, 3.15, i === 0 ? C.accent1 : C.background2, "summary card " + (i + 1));
+  txt(s, h, { x: x + 0.3, y: 3.8, w: 3.25, h: 0.75, fontSize: 18, bold: true, color: i === 0 ? C.background1 : C.text1, fontFace: THEME.headFontFace });
+  txt(s, b, { x: x + 0.3, y: 4.65, w: 3.25, h: 1.95, fontSize: 14, color: i === 0 ? C.background1 : C.text2 });
 });
 
 // ---------- 3. frame ----------
@@ -141,14 +144,14 @@ hyp.forEach(([h, v, col], i) => {
 
 // ---------- 4. data checks ----------
 s = pres.addSlide({ masterName: "Content", sectionTitle: "Frame and data" });
-s.addText("The data is usable, with three caveats that bound the conclusions", { placeholder: "title" });
+s.addText("The data is usable, but 22% of jobs are missing their outcome", { placeholder: "title" });
 const hdr = (t) => ({ text: t, options: { bold: true, color: H.lt1, fill: { color: H.dk1 } } });
 const flag = (t) => ({ text: t, options: { bold: true, color: H.accent5 } });
 const rows = [
   [hdr("Check"), hdr("Result"), hdr("Impact")],
   ["Row grain", `Print table: 1 row = 1 job (${num(R.rows_print)}). Asset table: 1 row = 1 printer (${num(R.rows_asset)}, all SLA, all US)`, "OK"],
   ["Reconciliation", `${num(R.n_success)} success + ${num(R.n_fail)} failure + ${num(R.n_unknown)} unknown = ${num(R.rows_print)}; no duplicate jobs`, "OK"],
-  ["Unknown outcomes", `${pct(R.unknown_rate)} of jobs have no outcome; many run under 15 minutes (likely cancels)`, flag(`Worst case if all were failures: ${pct(R.worst_case_success, 1)}`)],
+  ["Unknown outcomes", `${pct(R.unknown_rate)} of jobs have no outcome. ${num(R.unk.ge15)} of ${num(R.unk.n)} ran 15+ min (median ${R.unk.med_h.toFixed(1)} h, near a success); only ${num(R.unk.lt5)} under 5 min look like aborts`, flag("Mostly unrecorded finished prints: fix before testing")],
   ["Join coverage", `${num(R.assets_matched)} of ${num(R.assets_in_print)} printers and ${pct(R.rows_matched / R.rows_print)} of jobs match the asset table`, flag("Hardware and sector results are directional")],
   ["Date coverage", "1–31 October 2026 only", flag("No seasonality or trend beyond one month")],
   ["Timestamps", `${R.neg_duration} jobs end before they start; ${R.missing_end} have no end time`, "Excluded from cost figures"],
@@ -204,7 +207,7 @@ stat(s, 9.1, 3.4, 3.6, pct(R.after_fail_in_top10_share), "of post-failure prints
 
 // ---------- 8. materials ----------
 s = pres.addSlide({ masterName: "Content", sectionTitle: "Diagnosis" });
-s.addText("Rigid 10K and Tough resins trail the fleet", { placeholder: "title" });
+s.addText("Failures concentrate in engineering resins: Rigid 10K and Tough trail the fleet", { placeholder: "title", fontSize: 28 });
 const mats = [...R.by_material].sort((a, b) => a.succ - b.succ).slice(0, 8);
 s.addChart(pres.charts.BAR, [{ name: "Success", labels: mats.map((m) => `${m.key} (n=${num(m.known)})`).reverse(), values: mats.map((m) => Math.round(m.succ * 100) / 100).reverse() }], {
   x: 0.6, y: 1.45, w: 7.6, h: 5.3, barDir: "bar", valAxisMinVal: 0.5, valAxisMaxVal: 1, valAxisHidden: true,
@@ -260,70 +263,122 @@ txt(s, [
   { text: `Counting unknowns as failures widens it: ${pct(R.vote_cascade.after_failure_outcome)} vs ${pct(R.vote_cascade.after_success_outcome)}. The week-3 dip (93.0% → 91.6%) survives mix adjustment but is small, and one month can't confirm a trend.` },
 ], { x: 7.4, y: 5.0, w: 5.3, h: 1.7, fontSize: 13 });
 
-// ---------- 11. opportunity ----------
-pres.addSection({ title: "Opportunity and recommendation" });
-s = pres.addSlide({ masterName: "Content", sectionTitle: "Opportunity and recommendation" });
-s.addText("Better recovery after a failure is worth up to +1.3 pp fleet success", { placeholder: "title" });
-stat(s, 0.6, 1.5, 3.6, num(op.Mid.avoided), "fewer failed prints a month (mid case)");
-stat(s, 0.6, 3.15, 3.6, num(op.Mid.hours), `printer-hours a month recovered (${num(op.Mid.ml / 1000)} L planned resin)`, C.text1);
-stat(s, 0.6, 4.8, 3.6, pct(op.Mid.new_rate, 1), `fleet success, up from ${pct(R.success_rate, 1)}`, C.text1);
-const opRows = [[hdr("Scenario"), hdr("Post-failure success"), hdr("Failures avoided / mo"), hdr("Fleet success"), hdr("Printer-hours / mo")]].concat(
-  R.opportunity.map((o) => [o.scenario, `${pct(fa)} → ${pct(o.target)}`, num(o.avoided), `+${(o.pp * 100).toFixed(1)} pp → ${pct(o.new_rate, 1)}`, num(o.hours)]));
-s.addTable(opRows, { x: 4.6, y: 1.5, w: 8.1, colW: [1.3, 1.9, 1.7, 1.9, 1.3], fontSize: 13, color: H.dk2, fontFace: "Calibri", border: { type: "solid", color: "D9D6D0", pt: 0.75 }, rowH: 0.5, valign: "middle", margin: 0.08 });
+// ---------- 11. lever ranking ----------
+pres.addSection({ title: "Levers and recommendation" });
+s = pres.addSlide({ masterName: "Content", sectionTitle: "Levers and recommendation" });
+s.addText(`All identified levers together reach +${(LV.all.pp * 100).toFixed(1)} points, short of a 5-point goal`, { placeholder: "title", fontSize: 28 });
+const LVS = [
+  ["cascade", "Repeat failures"], ["resin", "Engineering resins"], ["unknown_chain", "After an unrecorded outcome"],
+  ["jobsize", "Very large or tall jobs"], ["large_format", "Large-format printers*"], ["ramp", "New or low-use printers"],
+];
+const lvLabels = LVS.map(([k, n]) => n).reverse();
+s.addChart(pres.charts.BAR, [
+  { name: "Realistic (top of range)", labels: lvLabels, values: LVS.map(([k]) => +(LV[k].pp * CAP[k][1]).toFixed(4)).reverse() },
+  { name: "Ceiling (gap fully closed)", labels: lvLabels, values: LVS.map(([k]) => +LV[k].pp.toFixed(4)).reverse() },
+], { x: 0.6, y: 1.45, w: 7.8, h: 5.1, barDir: "bar", barGrouping: "clustered", valAxisMinVal: 0, valAxisMaxVal: 0.025, valAxisHidden: true,
+  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "+0.0%", showLegend: true, legendPos: "t", legendFontFace: "+mn-lt", legendFontSize: 12, legendColor: H.dk2,
+  chartColors: [H.accent1, H.accent4], barGapWidthPct: 40, showTitle: true, title: "Fleet success-rate points each lever could add, ranked", titleFontSize: 13, titleColor: H.dk2, ...AX });
+txt(s, "* Matched third of jobs only. Ceilings come from the controlled model: each driver set to its benchmark, one at a time. Realistic ranges assume 15–35% capture for outreach fixes and 25–50% for product and engineering fixes.", { x: 0.6, y: 6.55, w: 7.8, h: 0.45, fontSize: 10, color: C.accent2 });
+card(s, 8.8, 1.45, 3.9, 5.3, C.background2, "lever commentary");
 txt(s, [
-  { text: "Assumptions", options: { bold: true, color: C.text1, breakLine: true } },
-  { text: `Base: ${num(R.after_fail_n)} known-outcome prints a month follow a failure. Mid target (72%) is roughly what users who changed the job achieved; High (80%) approaches the worst printers' rate after a success. A failed job averages ${R.fail_hours_per.toFixed(1)} printer-hours and ${Math.round(R.fail_ml_per)} ml planned resin, which overstates real use since jobs stop early. Sampled printers only. Knock-on gains from stopping a second failure are not counted. No revenue or resin price data, so no dollar figure.` },
-], { x: 4.6, y: 3.9, w: 8.1, h: 2.8, fontSize: 13 });
+  { text: `+${(LV.all.pp * 100).toFixed(1)} pts`, options: { bold: true, color: C.accent1, fontSize: 36, fontFace: THEME.headFontFace, breakLine: true } },
+  { text: `Every lever fully closed, net of overlap: ${pct(R.success_rate, 1)} → ${pct(R.success_rate + LV.all.pp, 1)}.`, options: { breakLine: true } },
+  { text: "+1.1 to +2.4 pts", options: { bold: true, color: C.text1, fontSize: 24, fontFace: THEME.headFontFace, breakLine: true } },
+  { text: "Realistic stretch with levers 1–4 running in parallel.", options: { breakLine: true } },
+  { text: "The rest of a 5-point goal sits in failures no lever explains, and in the 22% of jobs with no outcome. Recovering that signal comes first.", options: { bold: true, color: C.text1 } },
+], { x: 9.1, y: 1.7, w: 3.3, h: 4.9, fontSize: 14, paraSpaceAfter: 8 });
 
-// ---------- 12. experiment ----------
-s = pres.addSlide({ masterName: "Content", sectionTitle: "Opportunity and recommendation" });
-s.addText("Recommendation: run a first-failure recovery experiment", { placeholder: "title" });
+// ---------- 12. measurement first ----------
+s = pres.addSlide({ masterName: "Content", sectionTitle: "Levers and recommendation" });
+s.addText("Step 1: recover the missing signal before testing anything", { placeholder: "title" });
+s.addChart(pres.charts.BAR, [{ name: "Median run time", labels: ["Recorded failure", "No recorded outcome", "Recorded success"], values: [R.unk.fail_med_h, R.unk.med_h, R.unk.succ_med_h].map((v) => +v.toFixed(2)) }], {
+  x: 0.6, y: 1.45, w: 4.6, h: 3.6, barDir: "col", valAxisMinVal: 0, valAxisMaxVal: 2, valAxisHidden: true, showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: '0.0" h"',
+  showLegend: false, chartColors: [H.accent4, H.accent1, H.accent4], barGapWidthPct: 50, showTitle: true, title: "Median run time per job (hours)", titleFontSize: 13, titleColor: H.dk2, ...AX });
+stat(s, 0.6, 5.0, 2.2, num(R.unk.n), `jobs with no outcome: ${R.unk.unk_vs_fail.toFixed(1)}× recorded failures`);
+stat(s, 3.0, 5.0, 2.2, pct(R.unk.unk_after_unk), "of jobs after an unrecorded one are also unrecorded", C.text1);
+card(s, 5.6, 1.45, 7.1, 5.3, C.background2, "measurement actions");
+txt(s, [
+  { text: "Why it matters", options: { bold: true, color: C.text1, fontSize: 16, breakLine: true } },
+  { text: `${num(R.unk.ge15)} of the ${num(R.unk.n)} unrecorded jobs ran 15 minutes or more, about as long as a success. Only ${num(R.unk.lt5)} under 5 minutes look like aborts. They are mostly finished prints whose result was never stored, so today's 92.3% describes 78% of jobs.`, options: { breakLine: true } },
+  { text: "Action items (firmware, cloud and data engineering; about 2–4 weeks)", options: { bold: true, color: C.text1, fontSize: 16, breakLine: true } },
+  { text: "Trace every path that writes a null outcome: cancel, offline, cloud sync, firmware version", options: { bullet: true, breakLine: true } },
+  { text: "The printer screen already asks “How did your print come out?”. Make sure every job reaches that prompt and its answer is stored", options: { bullet: true, breakLine: true } },
+  { text: "Backfill October where logs allow; report success with unrecorded jobs as their own line", options: { bullet: true, breakLine: true } },
+  { text: "Add failure reason codes, so the failures no lever explains can be traced to a cause", options: { bullet: true, breakLine: true } },
+  { text: "Set the 5-point goal only on the recovered definition, and agree an unrecorded-rate threshold before any test readout", options: { bullet: true } },
+], { x: 5.9, y: 1.7, w: 6.5, h: 4.9, fontSize: 13, paraSpaceAfter: 5 });
+
+// ---------- 13. repeat-failure test ----------
+const T = R.test;
+s = pres.addSlide({ masterName: "Content", sectionTitle: "Levers and recommendation" });
+s.addText("Step 2: test the repeat-failure intervention, sized on printers", { placeholder: "title" });
 const tiles = [
-  ["Hypothesis", `Guided recovery right after a failed print, plus expert help after a second, lifts next-print success from ${pct(fa)} to ${pct(fa + ex.mde)} or more.`],
-  ["Design", "Randomise 50/50 at printer level, triggered by the first failure. Treatment: in-app or email checklist tuned to resin and job, plus an applications-engineer or customer success call after a 2nd consecutive failure. Control: business as usual."],
-  ["Primary metric", "Success of the next known-outcome print after the trigger. Secondary: failures per printer over 14 days, time to next success."],
-  ["Guardrails", "Prints per printer over 14 days must not fall. Unknown-outcome rate must not rise. Watch resin reorders and support cost per treated printer."],
-  ["Size and duration", `${num(ex.n_per_arm)} events per arm for a +5 pp effect (α 0.05, power 0.8); ${num(ex.n_per_arm_deff)} with a 1.5× design effect. About ${num(ex.events_per_month)} events a month across ${num(ex.assets_with_events)} printers: ~${ex.weeks} weeks.`],
-  ["Pre-registered cuts", "Engineering vs general resins, jobs over 207 ml, L-format vs standard printers, first vs repeat failure. These aim the scaled rollout."],
+  ["Hypothesis", `In-app recovery right after a failed print lifts next-print success from ${pct(fa)} to ${pct(fa + 0.05)} or more. About +0.3 pts of fleet success per test; the lever's ceiling is +${(LV.cascade.pp * 100).toFixed(1)}.`],
+  ["Test A · in-app checklist", `Randomise printers 50/50 at their first failure. About ${num(T.n_arm_5pp)} printers per group detects a 5-point lift. This file saw ${num(T.printers_first_fail)} printers with a failure in October, so run until enrolled, not for a fixed 8 weeks.`],
+  ["Test B · expert call", `Within the top-10% failure tier: call vs no call after a second failure in a row. About ${num(T.n_arm_10pp)} printers per group detects a 10-point lift. About ${num(T.calls_per_month)} second-in-a-row failures a month: price the calls first.`],
+  ["Primary metric", "Successful prints per printer in the 14 days after the first failure, with unrecorded jobs counted, not dropped."],
+  ["Guardrails", "Resin use and call cost per treated printer. Not print volume: stopping to change the setup is the behaviour we want."],
+  ["Readout rules", "One treatment per group. Stratify by failure tier. Cuts by resin and job size only, never by later failures. No rollout on a borderline win."],
 ];
 tiles.forEach(([h, b], i) => {
   const x = 0.6 + (i % 3) * 4.1, y = 1.5 + Math.floor(i / 3) * 2.65;
-  card(s, x, y, 3.85, 2.45, i === 0 ? C.accent1 : C.background2, "experiment " + h);
+  card(s, x, y, 3.85, 2.45, i === 0 ? C.accent1 : C.background2, "test " + h);
   txt(s, h, { x: x + 0.25, y: y + 0.2, w: 3.35, h: 0.4, fontSize: 16, bold: true, fontFace: THEME.headFontFace, color: i === 0 ? C.background1 : C.accent5 });
   txt(s, b, { x: x + 0.25, y: y + 0.65, w: 3.35, h: 1.7, fontSize: 13, color: i === 0 ? C.background1 : C.text2 });
 });
 
-// ---------- 13. GTM plays ----------
-s = pres.addSlide({ masterName: "Content", sectionTitle: "Opportunity and recommendation" });
-s.addText("Three go-to-market plays to prepare alongside the test", { placeholder: "title" });
-const plays = [
-  ["At-risk printer queue", `Flag printers with 2+ consecutive failures, or a rolling failure rate above 20%, to customer success weekly. Today that is roughly the top 10% of printers, which produce ${pct(c10.fail_share)} of failures and are likely churn and NPS risk.`, "Owner: customer success"],
-  ["Engineering-resin onboarding", `Bundle a first-print session or application guide with Rigid 10K and Tough 2000 orders. Aimed at Manufacturing and Medical Device accounts and the first-use dip (${pct(R.first_on_material.first)} vs ${pct(R.first_on_material.repeat)}).`, "Owner: sales enablement"],
-  ["L-format readiness", "Use Form 4L and 4BL sales to pre-qualify job size and resin and set expectations. Route large engineering-resin jobs on these printers into the recovery flow first.", "Owner: sales + product"],
+// ---------- 14. engineering-resin support ----------
+s = pres.addSlide({ masterName: "Content", sectionTitle: "Levers and recommendation" });
+s.addText("Step 2, in parallel: engineering-resin presets, kits and applications support", { placeholder: "title", fontSize: 28 });
+stat(s, 0.6, 1.5, 3.4, pct(rig.succ), `Rigid 10K success, on ${rig.assets} printers; ${pct(rig.after_succ)} when the previous print succeeded`);
+stat(s, 0.6, 3.15, 3.4, pct(tou.succ), `Tough 2000 V2 success, the resin with the most failures (${num(tou.known)} jobs)`, C.text1);
+stat(s, 0.6, 4.8, 3.4, `+${(LV.resin.pp * 100).toFixed(1)} pts`, `ceiling: risky resins are ${pct(LV._meta.n_risky / LV._meta.N)} of jobs and up to ${num(LV.resin.avoided)} failures a month; realistic +${rl("resin")}`, C.text1);
+const rs = [
+  ["Validated presets", "Ship tested print settings (supports, orientation, exposure, wait times) as defaults for Rigid 10K, Tough 1000/1500/2000, Rigid 4000 and Silicone 40A. Roll out by printer so it can be measured.", "Materials R&D + print software"],
+  ["Starter kits", "Bundle a first engineering-resin order with a fresh tank and a quick-start application guide. Target by resin purchase, not by industry: sector gaps vanish once resin is controlled.", "Product marketing + sales"],
+  ["Applications support", "Offer an applications-engineer session on the first engineering-resin jobs. Route a failure on these resins straight into Test B's call, where failures collapse into chains.", "Applications engineering"],
 ];
-plays.forEach(([h, b, o], i) => {
-  const x = 0.6 + i * 4.1;
-  card(s, x, 1.5, 3.85, 4.6, C.background2, "play " + (i + 1));
-  s.addShape(pres.shapes.OVAL, { x: x + 0.3, y: 1.8, w: 0.7, h: 0.7, fill: { color: C.accent1 }, line: { type: "none" }, objectName: "play number " + (i + 1) });
-  txt(s, String(i + 1), { x: x + 0.3, y: 1.8, w: 0.7, h: 0.7, fontSize: 20, bold: true, color: C.background1, align: "center", valign: "middle" });
-  txt(s, h, { x: x + 0.3, y: 2.7, w: 3.25, h: 0.7, fontSize: 18, bold: true, color: C.text1, fontFace: THEME.headFontFace });
-  txt(s, b, { x: x + 0.3, y: 3.5, w: 3.25, h: 2.0, fontSize: 14 });
-  txt(s, o, { x: x + 0.3, y: 5.6, w: 3.25, h: 0.35, fontSize: 12, bold: true, color: C.accent5 });
+rs.forEach(([h, b, o], i) => {
+  const x = 4.3 + i * 2.85;
+  card(s, x, 1.5, 2.65, 5.2, C.background2, "resin action " + (i + 1));
+  s.addShape(pres.shapes.OVAL, { x: x + 0.25, y: 1.75, w: 0.6, h: 0.6, fill: { color: C.accent1 }, line: { type: "none" }, objectName: "resin action number " + (i + 1) });
+  txt(s, String(i + 1), { x: x + 0.25, y: 1.75, w: 0.6, h: 0.6, fontSize: 18, bold: true, color: C.background1, align: "center", valign: "middle" });
+  txt(s, h, { x: x + 0.25, y: 2.5, w: 2.2, h: 0.7, fontSize: 16, bold: true, color: C.text1, fontFace: THEME.headFontFace });
+  txt(s, b, { x: x + 0.25, y: 3.3, w: 2.2, h: 2.65, fontSize: 13 });
+  txt(s, o, { x: x + 0.25, y: 6.0, w: 2.2, h: 0.55, fontSize: 12, bold: true, color: C.accent5 });
 });
-txt(s, "Ops Strategy owns test design and readout; product owns the in-app trigger. Scale the plays only if the test wins.", { x: 0.6, y: 6.3, w: 12.1, h: 0.45, fontSize: 13, color: C.accent2, italic: true });
 
-// ---------- 14. limits / close ----------
+// ---------- 15. roadmap ----------
+s = pres.addSlide({ masterName: "Content", sectionTitle: "Levers and recommendation" });
+s.addText("Sequence: measure, then test, then scale", { placeholder: "title" });
+const ph = [
+  ["Measure", "Weeks 0–4 (estimate)", ["Trace null outcomes and fix capture", "Store every on-screen outcome answer", "Add failure reason codes", "Redefine the success metric and the 5-point goal"], "Firmware + data engineering", C.accent1],
+  ["Test", "From about week 4", ["Test A: in-app recovery checklist", "Test B: expert call in the top failure tier", "Engineering-resin presets, rolled out by printer", "Starter kits on first engineering-resin orders"], "Ops Strategy, product, applications engineering", C.text1],
+  ["Scale", "After readout", ["Scale only the treatments that win", `Job-size warnings in print preparation (+${rl("jobsize")})`, `Large-format reliability review once asset data is fixed (+${rl("large_format")})`, "Fold ramp-up into standard onboarding"], "Product, sales, customer success", C.accent2],
+];
+ph.forEach(([h, when, items, owner, col], i) => {
+  const x = 0.6 + i * 4.1;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.5, w: 3.85, h: 0.9, fill: { color: col }, line: { type: "none" }, rectRadius: 0.12, objectName: "phase " + (i + 1) });
+  txt(s, [{ text: `${i + 1} · ${h}`, options: { bold: true, fontSize: 20, breakLine: true } }, { text: when, options: { fontSize: 13 } }], { x: x + 0.25, y: 1.58, w: 3.4, h: 0.8, color: C.background1, fontFace: THEME.headFontFace, paraSpaceAfter: 0, valign: "middle" });
+  card(s, x, 2.55, 3.85, 3.6, C.background2, "phase detail " + (i + 1));
+  txt(s, items.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < items.length - 1 } })), { x: x + 0.25, y: 2.8, w: 3.4, h: 2.6, fontSize: 14, paraSpaceAfter: 6 });
+  txt(s, "Owner: " + owner, { x: x + 0.25, y: 5.5, w: 3.4, h: 0.55, fontSize: 12, bold: true, color: C.accent5 });
+});
+txt(s, "Realistic total from levers 1–4: +1.1 to +2.4 pts. A 5-point goal also depends on the recovered signal and on root causes from failure reason codes.", { x: 0.6, y: 6.3, w: 12.1, h: 0.45, fontSize: 13, color: C.accent2, italic: true });
+
+// ---------- 16. close ----------
 pres.addSection({ title: "Next steps" });
 s = pres.addSlide({ masterName: "Closing dark", sectionTitle: "Next steps" });
-s.addText("Decide: fund the 8-week recovery test", { placeholder: "title" });
+s.addText("Decide: fund the measurement fix now, and two tests behind it", { placeholder: "title" });
 txt(s, [
   { text: "Limitations to close before scaling", options: { bold: true, color: C.background1, fontSize: 18, breakLine: true } },
+  { text: `${pct(R.unknown_rate)} of jobs have no recorded outcome, mostly finished prints: every rate here describes the other 78%`, options: { bullet: true, breakLine: true } },
+  { text: `Only ${pct(R.rows_matched / R.rows_print)} of jobs join to the asset table; confirm why ${num(R.assets_in_print - R.assets_matched)} printers are missing before acting on hardware findings`, options: { bullet: true, breakLine: true } },
   { text: "One month of data: no seasonality; the week-3 dip is not a trend", options: { bullet: true, breakLine: true } },
-  { text: `Only ${pct(R.rows_matched / R.rows_print)} of jobs join to the asset table; confirm why ${num(R.assets_in_print - R.assets_matched)} printers are missing`, options: { bullet: true, breakLine: true } },
-  { text: `${pct(R.unknown_rate)} unknown outcomes: ask engineering what writes a null result (cancel, offline, firmware)`, options: { bullet: true, breakLine: true } },
-  { text: "Join failure reason codes, tank and resin age, print settings, support tickets and revenue to target fixes and price the opportunity", options: { bullet: true, breakLine: true } },
-  { text: "All drivers are correlational; only the experiment shows that intervening changes outcomes", options: { bullet: true } },
+  { text: "No failure reason codes, support, reorder or churn data: we can't yet price the opportunity in revenue", options: { bullet: true, breakLine: true } },
+  { text: "All drivers are correlational; only the tests show that intervening changes outcomes", options: { bullet: true } },
 ], { x: 0.6, y: 2.9, w: 11.8, h: 3.8, fontSize: 16, color: C.accent4, paraSpaceAfter: 8 });
+
 
 // pptxgenjs writes categories as a one-level multiLvlStrRef and leaves the value cache as "General".
 // Some viewers (PowerPoint for web/Mac builds, Keynote, Google Slides) then show 1..n as labels and drop
@@ -335,8 +390,10 @@ async function simplifyCharts(file) {
     let x = await zip.file(name).async("string");
     x = x.replace(/<c:multiLvlStrRef>([\s\S]*?)<c:multiLvlStrCache>\s*(<c:ptCount[^>]*\/>)\s*<c:lvl>([\s\S]*?)<\/c:lvl>\s*<\/c:multiLvlStrCache>\s*<\/c:multiLvlStrRef>/g,
       (m, f, cnt, pts) => `<c:strRef>${f.trim()}<c:strCache>${cnt}${pts}</c:strCache></c:strRef>`);
-    const pctFmt = /<c:lineChart>/.test(x) ? "0.0%" : "0%";
-    x = x.replace(/<c:formatCode>General<\/c:formatCode>/g, `<c:formatCode>${pctFmt}</c:formatCode>`);
+    // value cache takes the chart's own data-label format
+    const fm = x.match(/<c:dLbls>[\s\S]*?<c:numFmt formatCode="([^"]+)"/);
+    const fmt = fm ? fm[1] : /<c:lineChart>/.test(x) ? "0.0%" : "0%";
+    x = x.replace(/<c:formatCode>General<\/c:formatCode>/g, `<c:formatCode>${fmt}</c:formatCode>`);
     zip.file(name, x);
   }
   for (const n of Object.keys(zip.files)) if (zip.files[n].dir) delete zip.files[n];
