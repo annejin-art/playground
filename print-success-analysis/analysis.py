@@ -56,7 +56,7 @@ def tolist(df, keys, top=None):
     df = df.head(top) if top else df
     out = []
     for i, r in df.iterrows():
-        d = {'key': i if not isinstance(i, tuple) else ' | '.join(map(str, i))}
+        d = {'key': (str(i) if pd.isna(i) else i) if not isinstance(i, tuple) else ' | '.join(map(str, i))}
         d.update(n=int(r.n), known=int(r.known), succ=float(r.succ), fails=int(r.fails), fail_share=float(r.fail_share))
         out.append(d)
     return out
