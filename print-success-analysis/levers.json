@@ -1,0 +1,76 @@
+{
+ "cascade": {
+  "avoided": 871.8371367278346,
+  "pp": 0.020634710106928467,
+  "share": 0.2662911230078909
+ },
+ "resin": {
+  "avoided": 559.9153821067098,
+  "pp": 0.013252121419770177,
+  "share": 0.17101874835269085
+ },
+ "jobsize": {
+  "avoided": 291.0305805330072,
+  "pp": 0.006888134731320139,
+  "share": 0.08889144182437607
+ },
+ "ramp": {
+  "avoided": 63.861395038388764,
+  "pp": 0.0015114765340083966,
+  "share": 0.019505618521193882
+ },
+ "unknown_chain": {
+  "avoided": 345.9278712863338,
+  "pp": 0.008187448138182144,
+  "share": 0.10565909324567314
+ },
+ "all": {
+  "avoided": 1790.0878677484727,
+  "pp": 0.042367940823849676,
+  "share": 0.5467586645535959
+ },
+ "large_format": {
+  "avoided": 246.70809980324904,
+  "pp": 0.00583910676204703,
+  "share": 0.06331432722318352,
+  "matched_only": true,
+  "avoided_matched": 79.5227949923185
+ },
+ "_meta": {
+  "N": 42251,
+  "observed_fail": 3274.0,
+  "predicted_fail": 3273.9999999999995,
+  "risky_resins": [
+   "FLBMAM01",
+   "FLFL8002",
+   "FLOPEN01",
+   "FLRG1011",
+   "FLRGWH01",
+   "FLSI4001",
+   "FLTO1001",
+   "FLTO1502",
+   "FLTO2002",
+   "OTHER"
+  ],
+  "n_after_fail": 2506,
+  "n_after_unknown": 5113,
+  "n_risky": 9365,
+  "n_bigtall": 6623,
+  "n_low_use": 3649,
+  "median_prints": 6.0,
+  "lf_share_matched": 0.15896908730450107,
+  "unknown": 11798,
+  "risky_names": [
+   "BioMed Amber V1",
+   "Flexible 80A V2",
+   "Open Material Mode",
+   "Rigid 10K V1.1",
+   "Rigid 4000 V1",
+   "Silicone 40A V1",
+   "Tough 1000 V1",
+   "Tough 1500 V2",
+   "Tough 2000 V2",
+   "OTHER"
+  ]
+ }
+}
