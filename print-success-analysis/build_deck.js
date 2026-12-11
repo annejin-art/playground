@@ -162,10 +162,10 @@ pres.addSection({ title: "Diagnosis" });
 s = pres.addSlide({ masterName: "Content", sectionTitle: "Diagnosis" });
 s.addText(`After one failure, the next print is ~${Math.round((1 - fa) / (1 - sa))}× more likely to fail`, { placeholder: "title" });
 const casc = [["After a success", sa], ["First print in window", prev.nan.succ], ["After unknown outcome", prev.UNKNOWN.succ], ["After a failure", fa], ["After two failures", two]];
-s.addChart(pres.charts.BAR, [{ name: "Next-print success", labels: casc.map((c) => c[0]), values: casc.map((c) => Math.round(c[1] * 100)) }], {
-  x: 0.6, y: 1.45, w: 7.4, h: 5.3, barDir: "bar", catAxisOrientation: "maxMin", valAxisMinVal: 0, valAxisMaxVal: 100, valAxisHidden: true,
-  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: '0"%"', showLegend: false, barGapWidthPct: 45,
-  chartColors: [H.accent4, H.accent4, H.accent4, H.accent1, H.accent5], showTitle: true, title: "Next-print success rate, by the printer's previous outcome (%)",
+s.addChart(pres.charts.BAR, [{ name: "Next-print success", labels: casc.map((c) => c[0]).reverse(), values: casc.map((c) => Math.round(c[1] * 100) / 100).reverse() }], {
+  x: 0.6, y: 1.45, w: 7.4, h: 5.3, barDir: "bar", valAxisMinVal: 0, valAxisMaxVal: 1, valAxisHidden: true,
+  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0%", showLegend: false, barGapWidthPct: 45,
+  chartColors: [H.accent5, H.accent1, H.accent4, H.accent4, H.accent4], showTitle: true, title: "Next-print success rate, by the printer's previous outcome ",
   titleFontSize: 13, titleColor: H.dk2, ...AX });
 card(s, 8.4, 1.45, 4.3, 5.3, C.background2, "cascade commentary");
 txt(s, [
@@ -181,10 +181,10 @@ txt(s, [
 s = pres.addSlide({ masterName: "Content", sectionTitle: "Diagnosis" });
 s.addText("Reprinting the same job right away is the most common and least effective response", { placeholder: "title", fontSize: 28 });
 const rr = [["Changed job, waited >30 min", rb["changed_job|later"]], ["Changed job, within 30 min", rb["changed_job|within_30m"]], ["Same job, waited >30 min", rb["same_job|later"]], ["Same job, within 30 min", rb["same_job|within_30m"]]];
-s.addChart(pres.charts.BAR, [{ name: "Success", labels: rr.map((r) => `${r[0]} (n=${r[1].n})`), values: rr.map((r) => Math.round(r[1].succ * 100)) }], {
-  x: 0.6, y: 1.45, w: 7.9, h: 5.3, barDir: "bar", catAxisOrientation: "maxMin", valAxisMinVal: 0, valAxisMaxVal: 100, valAxisHidden: true,
-  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: '0"%"', showLegend: false, barGapWidthPct: 45,
-  chartColors: [H.accent4, H.accent4, H.accent1, H.accent5], showTitle: true, title: "Success of the print after a failure, by what the user did next (%)",
+s.addChart(pres.charts.BAR, [{ name: "Success", labels: rr.map((r) => `${r[0]} (n=${r[1].n})`).reverse(), values: rr.map((r) => Math.round(r[1].succ * 100) / 100).reverse() }], {
+  x: 0.6, y: 1.45, w: 7.9, h: 5.3, barDir: "bar", valAxisMinVal: 0, valAxisMaxVal: 1, valAxisHidden: true,
+  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0%", showLegend: false, barGapWidthPct: 45,
+  chartColors: [H.accent5, H.accent1, H.accent4, H.accent4], showTitle: true, title: "Success of the print after a failure, by what the user did next ",
   titleFontSize: 13, titleColor: H.dk2, ...AX });
 stat(s, 9.0, 1.6, 3.7, pct(R.retry_same_job_share), "of users reprint essentially the same job (same resin, volume within ±10%)");
 stat(s, 9.0, 3.4, 3.7, pct(R.retry_fast_share), "restart within 30 minutes of the failure");
@@ -194,10 +194,10 @@ txt(s, "Observational: users who change the job may differ from those who don't.
 s = pres.addSlide({ masterName: "Content", sectionTitle: "Diagnosis" });
 s.addText(`${pct(c10.top)} of printers produce ${pct(c10.fail_share)} of failures`, { placeholder: "title" });
 s.addChart(pres.charts.BAR, [
-  { name: "Share of failures", labels: R.concentration.map((x) => `Top ${x.top * 100}% (${x.assets} printers)`), values: R.concentration.map((x) => Math.round(x.fail_share * 100)) },
-  { name: "Share of prints", labels: R.concentration.map((x) => `Top ${x.top * 100}% (${x.assets} printers)`), values: R.concentration.map((x) => Math.round(x.print_share * 100)) },
-], { x: 0.6, y: 1.45, w: 8.0, h: 5.3, barDir: "col", barGrouping: "clustered", valAxisMinVal: 0, valAxisMaxVal: 100, valAxisHidden: true,
-  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: '0"%"', showLegend: true, legendPos: "t", legendFontFace: "+mn-lt", legendFontSize: 12, legendColor: H.dk2,
+  { name: "Share of failures", labels: R.concentration.map((x) => `Top ${x.top * 100}% (${x.assets} printers)`), values: R.concentration.map((x) => Math.round(x.fail_share * 100) / 100) },
+  { name: "Share of prints", labels: R.concentration.map((x) => `Top ${x.top * 100}% (${x.assets} printers)`), values: R.concentration.map((x) => Math.round(x.print_share * 100) / 100) },
+], { x: 0.6, y: 1.45, w: 8.0, h: 5.3, barDir: "col", barGrouping: "clustered", valAxisMinVal: 0, valAxisMaxVal: 1, valAxisHidden: true,
+  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0%", showLegend: true, legendPos: "t", legendFontFace: "+mn-lt", legendFontSize: 12, legendColor: H.dk2,
   chartColors: [H.accent1, H.accent4], barGapWidthPct: 60, ...AX });
 stat(s, 9.1, 1.6, 3.6, num(R.assets_any_fail), `of ${num(R.assets_known)} printers had any failure in October`, C.text1);
 stat(s, 9.1, 3.4, 3.6, pct(R.after_fail_in_top10_share), "of post-failure prints happen on the top-10% printers: a list customer success can work weekly");
@@ -206,10 +206,10 @@ stat(s, 9.1, 3.4, 3.6, pct(R.after_fail_in_top10_share), "of post-failure prints
 s = pres.addSlide({ masterName: "Content", sectionTitle: "Diagnosis" });
 s.addText("Rigid 10K and Tough resins trail the fleet", { placeholder: "title" });
 const mats = [...R.by_material].sort((a, b) => a.succ - b.succ).slice(0, 8);
-s.addChart(pres.charts.BAR, [{ name: "Success", labels: mats.map((m) => `${m.key} (n=${num(m.known)})`), values: mats.map((m) => Math.round(m.succ * 100)) }], {
-  x: 0.6, y: 1.45, w: 7.6, h: 5.3, barDir: "bar", catAxisOrientation: "maxMin", valAxisMinVal: 50, valAxisMaxVal: 100, valAxisHidden: true,
-  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: '0"%"', showLegend: false, barGapWidthPct: 40,
-  chartColors: mats.map((m) => (m.succ < 0.87 ? H.accent1 : H.accent4)), showTitle: true, title: `Success rate by resin, worst eight with 100+ outcomes (fleet = ${pct(R.success_rate, 1)})`,
+s.addChart(pres.charts.BAR, [{ name: "Success", labels: mats.map((m) => `${m.key} (n=${num(m.known)})`).reverse(), values: mats.map((m) => Math.round(m.succ * 100) / 100).reverse() }], {
+  x: 0.6, y: 1.45, w: 7.6, h: 5.3, barDir: "bar", valAxisMinVal: 0.5, valAxisMaxVal: 1, valAxisHidden: true,
+  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0%", showLegend: false, barGapWidthPct: 40,
+  chartColors: mats.map((m) => (m.succ < 0.87 ? H.accent1 : H.accent4)).reverse(), showTitle: true, title: `Success rate by resin, worst eight with 100+ outcomes (fleet = ${pct(R.success_rate, 1)})`,
   titleFontSize: 13, titleColor: H.dk2, ...AX });
 card(s, 8.6, 1.45, 4.1, 5.3, C.background2, "materials commentary");
 txt(s, [
@@ -251,10 +251,10 @@ const secRows = [[hdr("Sector (matched)"), hdr("Raw success"), hdr("Adjusted OR 
 s.addTable(secRows, { x: 0.6, y: 1.5, w: 6.4, colW: [3.0, 1.3, 2.1], fontSize: 12, color: H.dk2, fontFace: "Calibri", border: { type: "solid", color: "D9D6D0", pt: 0.75 }, rowH: 0.45, valign: "middle", margin: 0.06 });
 txt(s, "Only Prosumer (n=140) differs significantly once resin, job size and previous outcome are held constant. Manufacturing looks worse because it prints engineering resins on large-format machines.", { x: 0.6, y: 5.0, w: 6.4, h: 1.6, fontSize: 13 });
 s.addChart(pres.charts.LINE, [
-  { name: "Raw", labels: R.weekly.map((w) => "w/c " + w.week.slice(5)), values: R.weekly.map((w) => +(w.succ * 100).toFixed(1)) },
-  { name: "Mix-adjusted", labels: R.weekly.map((w) => "w/c " + w.week.slice(5)), values: R.weekly.map((w) => +(R.weekly_mix_adj[w.week] * 100).toFixed(1)) },
-], { x: 7.4, y: 1.45, w: 5.3, h: 3.4, valAxisMinVal: 88, valAxisMaxVal: 96, valAxisLabelFormatCode: '0"%"', chartColors: [H.accent1, H.accent2], lineSize: 2.5, lineDataSymbolSize: 7,
-  showLegend: true, legendPos: "b", legendFontFace: "+mn-lt", legendFontSize: 11, legendColor: H.dk2, showTitle: true, title: "Weekly success rate (%)", titleFontSize: 13, titleColor: H.dk2, ...AX });
+  { name: "Raw", labels: R.weekly.map((w) => "w/c " + w.week.slice(5)), values: R.weekly.map((w) => +w.succ.toFixed(3)) },
+  { name: "Mix-adjusted", labels: R.weekly.map((w) => "w/c " + w.week.slice(5)), values: R.weekly.map((w) => +R.weekly_mix_adj[w.week].toFixed(3)) },
+], { x: 7.4, y: 1.45, w: 5.3, h: 3.4, valAxisMinVal: 0.88, valAxisMaxVal: 0.96, valAxisLabelFormatCode: "0%", dataLabelFormatCode: "0.0%", chartColors: [H.accent1, H.accent2], lineSize: 2.5, lineDataSymbolSize: 7,
+  showLegend: true, legendPos: "b", legendFontFace: "+mn-lt", legendFontSize: 11, legendColor: H.dk2, showTitle: true, title: "Weekly success rate ", titleFontSize: 13, titleColor: H.dk2, ...AX });
 txt(s, [
   { text: "Unknown outcomes don't explain the cascade. ", options: { bold: true, color: C.text1 } },
   { text: `Counting unknowns as failures widens it: ${pct(R.vote_cascade.after_failure_outcome)} vs ${pct(R.vote_cascade.after_success_outcome)}. The week-3 dip (93.0% → 91.6%) survives mix adjustment but is small, and one month can't confirm a trend.` },
@@ -325,8 +325,27 @@ txt(s, [
   { text: "All drivers are correlational; only the experiment shows that intervening changes outcomes", options: { bullet: true } },
 ], { x: 0.6, y: 2.9, w: 11.8, h: 3.8, fontSize: 16, color: C.accent4, paraSpaceAfter: 8 });
 
+// pptxgenjs writes categories as a one-level multiLvlStrRef and leaves the value cache as "General".
+// Some viewers (PowerPoint for web/Mac builds, Keynote, Google Slides) then show 1..n as labels and drop
+// the % format. Rewrite as a plain strRef and give the cache a percent format.
+async function simplifyCharts(file) {
+  const JSZip = require(require.resolve("jszip", { paths: [require.resolve("pptxgenjs")] }));
+  const zip = await JSZip.loadAsync(fs.readFileSync(file));
+  for (const name of Object.keys(zip.files).filter((n) => /^ppt\/charts\/chart\d+\.xml$/.test(n))) {
+    let x = await zip.file(name).async("string");
+    x = x.replace(/<c:multiLvlStrRef>([\s\S]*?)<c:multiLvlStrCache>\s*(<c:ptCount[^>]*\/>)\s*<c:lvl>([\s\S]*?)<\/c:lvl>\s*<\/c:multiLvlStrCache>\s*<\/c:multiLvlStrRef>/g,
+      (m, f, cnt, pts) => `<c:strRef>${f.trim()}<c:strCache>${cnt}${pts}</c:strCache></c:strRef>`);
+    const pctFmt = /<c:lineChart>/.test(x) ? "0.0%" : "0%";
+    x = x.replace(/<c:formatCode>General<\/c:formatCode>/g, `<c:formatCode>${pctFmt}</c:formatCode>`);
+    zip.file(name, x);
+  }
+  for (const n of Object.keys(zip.files)) if (zip.files[n].dir) delete zip.files[n];
+  fs.writeFileSync(file, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+}
+
 (async () => {
   await pres.writeFile({ fileName: "print_success_diagnostic.pptx" });
   await applyTheme("print_success_diagnostic.pptx", THEME);
+  await simplifyCharts("print_success_diagnostic.pptx");
   console.log("wrote print_success_diagnostic.pptx");
 })();
