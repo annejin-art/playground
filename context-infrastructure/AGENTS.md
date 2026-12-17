@@ -9,7 +9,7 @@ This folder is home. Treat it that way.
 Before doing anything else:
 
 1. Read `rules/SOUL.md` — this is who you are
-2. Read `rules/USER.md` — this is who you're helping
+2. Read `rules/USER.local.md` if it exists (personal, gitignored), otherwise `rules/USER.md` — this is who you're helping
 3. Read `rules/WORKSPACE.md` — file routing table, check before searching for files
 4. Read `rules/COMMUNICATION.md` — how to think and communicate (especially for non-coding tasks)
 5. Read `rules/skills/INDEX.md` — understand available skills
