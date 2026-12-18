@@ -62,7 +62,8 @@ For wide receivers, the Combine reliably measures top speed and almost nothing a
 ## 8. What teams should do (~200 words)
 - Stop reading change-of-direction quality off Combine drills for receivers. Keep the 40 for top speed.
 - Use rookie tracking: burst and brakes stabilize in about 6–7 games and beat the Combine from game 1.
-- **Table 2**: an early-season sudden leaderboard for the 2025 WR class (first 6 games: burst and brake percentiles alongside Combine percentiles). Highlight biggest disagreements, i.e. players the Combine misread.
+- **Table 2 (traits only, not production)**: the misread board for 2023–2025 WR rookies, first 6 regular-season games vs the Combine, with percentiles computed on the same players. Share of rookies misplaced by more than 30 percentile points: top speed 28%, burst 47%, brakes 45%; a random pairing would give 49%. Add 3–4 named examples per side (only well-sampled players). See FINDINGS_v7_misread.md.
+- Also state plainly that neither early-game traits nor the Combine predicted rest-of-rookie-season production (n≈48). The claim is about seeing the trait, not forecasting value.
 - Suggestion to the Combine: more repetitions, and a standardized stop drill with tracked deceleration.
 
 ## 9. Limitations (~100 words)
