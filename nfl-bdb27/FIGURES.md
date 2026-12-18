@@ -1,3 +1,7 @@
+# 图表清单
+
+> 现行图表由 `notebook/worth_four_games.ipynb` 生成，位于 `notebook/figures/`。下文中旧的 `figures/` 目录和 `scripts/12_figures.py` 已被取代，口径问题已在 notebook 中统一（见 NUMBERS.md）。
+
 # 图表清单（2026-12-18）
 
 生成脚本：`scripts/12_figures.py`，输出在 `figures/`。静态 PNG，白底，200 dpi。三个特质的颜色在所有图里固定不变：极速为蓝，爆发为橙，刹车为青绿，取自已经通过色盲校验的前三个色槽。橙和青绿在白底上对比度偏低，所以每张图都直接写了文字标注，身份不只靠颜色区分。

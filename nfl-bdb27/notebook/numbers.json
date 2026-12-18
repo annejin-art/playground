@@ -1,0 +1,381 @@
+{
+ "n_wr": 107,
+ "n_wr_three_cone": 33,
+ "n_reg_wr_routes": 35427,
+ "games_non_reg": 186,
+ "combine_single_trial": {
+  "top": 0.8707042452933449,
+  "burst_tracking": 0.3377358387938493,
+  "brakes_curl_vs_comeback": 0.1728477707859151
+ },
+ "combine_reliability_of_score": {
+  "top": 0.9308839144231588,
+  "burst_tracking": 0.5049365188546702,
+  "brakes": 0.29474885844748855
+ },
+ "n_go_snaps": 6832,
+ "n_hitch_stops": 3976,
+ "game_reliability": {
+  "top": 0.8416484688357404,
+  "burst": 0.8982609424975363,
+  "brakes": 0.6897343920035468
+ },
+ "carryover": [
+  {
+   "trait": "top",
+   "combine_measure": "c_top",
+   "carryover": 0.5828334153219075,
+   "p": 3.5059085220949966e-07,
+   "n": 65,
+   "game_reliability": 0.8416484688357404
+  },
+  {
+   "trait": "burst",
+   "combine_measure": "c_10yd_fast",
+   "carryover": -0.07257866888221633,
+   "p": 0.5625010358068329,
+   "n": 66,
+   "game_reliability": 0.8982609424975363
+  },
+  {
+   "trait": "brakes",
+   "combine_measure": "c_brake",
+   "carryover": 0.062016390318277104,
+   "p": 0.6559647243090843,
+   "n": 54,
+   "game_reliability": 0.6897343920035468
+  },
+  {
+   "trait": "burst",
+   "combine_measure": "c_burst",
+   "carryover": -0.03066197528280855,
+   "p": 0.808419752172747,
+   "n": 65,
+   "game_reliability": 0.8982609424975363
+  },
+  {
+   "trait": "burst",
+   "combine_measure": "c_burst_1",
+   "carryover": 0.01527685197136115,
+   "p": 0.9038628296942214,
+   "n": 65,
+   "game_reliability": 0.8982609424975363
+  },
+  {
+   "trait": "burst",
+   "combine_measure": "c_burst_2",
+   "carryover": 0.005791526895534841,
+   "p": 0.9634798951241292,
+   "n": 65,
+   "game_reliability": 0.8982609424975363
+  },
+  {
+   "trait": "top",
+   "combine_measure": "forty",
+   "carryover": 0.46684537495694844,
+   "p": 7.771079248434575e-05,
+   "n": 66,
+   "game_reliability": 0.8416484688357404
+  }
+ ],
+ "stabilization": [
+  {
+   "trait": "top",
+   "N": 3,
+   "games": 1.0,
+   "players": 63,
+   "r_game": 0.39169046887407766,
+   "r_combine": 0.43309026112520355
+  },
+  {
+   "trait": "top",
+   "N": 5,
+   "games": 2.0,
+   "players": 62,
+   "r_game": 0.4082547437399453,
+   "r_combine": 0.4201100518534181
+  },
+  {
+   "trait": "top",
+   "N": 10,
+   "games": 4.0,
+   "players": 60,
+   "r_game": 0.5245345929424842,
+   "r_combine": 0.4303874669633755
+  },
+  {
+   "trait": "top",
+   "N": 15,
+   "games": 5.0,
+   "players": 58,
+   "r_game": 0.6565258851394999,
+   "r_combine": 0.46039572271484924
+  },
+  {
+   "trait": "top",
+   "N": 20,
+   "games": 6.0,
+   "players": 56,
+   "r_game": 0.7286397812713602,
+   "r_combine": 0.5111427861667072
+  },
+  {
+   "trait": "top",
+   "N": 30,
+   "games": 8.0,
+   "players": 48,
+   "r_game": 0.6840719735468994,
+   "r_combine": 0.5142900294373975
+  },
+  {
+   "trait": "top",
+   "N": 40,
+   "games": 10.0,
+   "players": 39,
+   "r_game": 0.6910931174089069,
+   "r_combine": 0.5172282084008042
+  },
+  {
+   "trait": "top",
+   "N": 60,
+   "games": 13.0,
+   "players": 31,
+   "r_game": 0.6616935483870968,
+   "r_combine": 0.5320925190105078
+  },
+  {
+   "trait": "burst",
+   "N": 3,
+   "games": 1.0,
+   "players": 63,
+   "r_game": 0.3955308068249235,
+   "r_combine": -0.01616061216320077
+  },
+  {
+   "trait": "burst",
+   "N": 5,
+   "games": 2.0,
+   "players": 62,
+   "r_game": 0.5167147228472698,
+   "r_combine": -0.013523424574034085
+  },
+  {
+   "trait": "burst",
+   "N": 10,
+   "games": 4.0,
+   "players": 60,
+   "r_game": 0.58110586273965,
+   "r_combine": -0.018301896188634557
+  },
+  {
+   "trait": "burst",
+   "N": 15,
+   "games": 5.0,
+   "players": 58,
+   "r_game": 0.6491840596304417,
+   "r_combine": -0.05583782011754043
+  },
+  {
+   "trait": "burst",
+   "N": 20,
+   "games": 6.0,
+   "players": 56,
+   "r_game": 0.7369788106630213,
+   "r_combine": -0.03464793061190819
+  },
+  {
+   "trait": "burst",
+   "N": 30,
+   "games": 8.0,
+   "players": 48,
+   "r_game": 0.6706651833012369,
+   "r_combine": -0.11436236073229847
+  },
+  {
+   "trait": "burst",
+   "N": 40,
+   "games": 10.0,
+   "players": 39,
+   "r_game": 0.68582995951417,
+   "r_combine": -0.1744878177533454
+  },
+  {
+   "trait": "burst",
+   "N": 60,
+   "games": 13.0,
+   "players": 31,
+   "r_game": 0.690725806451613,
+   "r_combine": -0.16627958154440403
+  },
+  {
+   "trait": "brakes",
+   "N": 3,
+   "games": 2.0,
+   "players": 49,
+   "r_game": 0.3355102040816326,
+   "r_combine": 0.09881422924901186
+  },
+  {
+   "trait": "brakes",
+   "N": 5,
+   "games": 3.0,
+   "players": 47,
+   "r_game": 0.3918825161887142,
+   "r_combine": 0.12065841135608577
+  },
+  {
+   "trait": "brakes",
+   "N": 10,
+   "games": 5.0,
+   "players": 40,
+   "r_game": 0.45647279549718583,
+   "r_combine": 0.12922639238428713
+  },
+  {
+   "trait": "brakes",
+   "N": 15,
+   "games": 6.5,
+   "players": 38,
+   "r_game": 0.4019039282197177,
+   "r_combine": 0.14414414414414414
+  },
+  {
+   "trait": "brakes",
+   "N": 20,
+   "games": 7.0,
+   "players": 34,
+   "r_game": 0.518411000763942,
+   "r_combine": 0.07038123167155425
+  },
+  {
+   "trait": "brakes",
+   "N": 30,
+   "games": 9.0,
+   "players": 30,
+   "r_game": 0.596440489432703,
+   "r_combine": -0.060207991242473995
+  },
+  {
+   "trait": "brakes",
+   "N": 40,
+   "games": 13.0,
+   "players": 24,
+   "r_game": 0.6304347826086956,
+   "r_combine": 0.050254093732354614
+  },
+  {
+   "trait": "brakes",
+   "N": 60,
+   "games": 17.0,
+   "players": 17,
+   "r_game": 0.6936274509803922,
+   "r_combine": -0.2178571428571428
+  }
+ ],
+ "crossover_game": {
+  "top": 4.0,
+  "burst": 1.0,
+  "brakes": 2.0
+ },
+ "W1": {
+  "top": {
+   "real": 0.5245345929424842,
+   "placebo_lo": -0.2401819949986108,
+   "placebo_hi": 0.22825824200927491
+  },
+  "burst": {
+   "real": 0.58110586273965,
+   "placebo_lo": -0.2325501398921667,
+   "placebo_hi": 0.22423084290961945
+  },
+  "brakes": {
+   "real": 0.45647279549718583,
+   "placebo_lo": -0.3338649155722327,
+   "placebo_hi": 0.32956848030018787
+  }
+ },
+ "W2": {
+  "top": {
+   "observed": 0.5828334153219075,
+   "n": 65,
+   "ceiling": 0.8851423734281801,
+   "link": 0.6584629013574145,
+   "ci_lo": 0.4457226265025563,
+   "ci_hi": 0.8175523436361359
+  },
+  "burst": {
+   "observed": -0.03066197528280855,
+   "n": 65,
+   "ceiling": 0.6734721622515819,
+   "link": -0.045528199978300626,
+   "ci_lo": -0.3985630465859827,
+   "ci_hi": 0.31234971191809746
+  },
+  "brakes": {
+   "observed": 0.062016390318277104,
+   "n": 54,
+   "ceiling": 0.45088626578663715,
+   "link": 0.13754331197043765,
+   "ci_lo": -0.4284782727120236,
+   "ci_hi": 0.7315380446944002
+  }
+ },
+ "W3": {
+  "burst": {
+   "link_assumed": 0.6584629013574145,
+   "expected": 0.42655157342657335,
+   "observed": -0.03066197528280855,
+   "p_this_low": 0.0001
+  },
+  "brakes": {
+   "link_assumed": 0.6584629013574145,
+   "expected": 0.282904516866781,
+   "observed": 0.062016390318277104,
+   "p_this_low": 0.0509
+  }
+ },
+ "misread_summary": [
+  {
+   "trait": "top",
+   "players": 57,
+   "share_off_by_30": 0.2807017543859649,
+   "random_expectation": 0.49,
+   "median_abs_gap": 19.298245614035075
+  },
+  {
+   "trait": "burst",
+   "players": 58,
+   "share_off_by_30": 0.46551724137931033,
+   "random_expectation": 0.49,
+   "median_abs_gap": 28.448275862068968
+  },
+  {
+   "trait": "brakes",
+   "players": 49,
+   "share_off_by_30": 0.4489795918367347,
+   "random_expectation": 0.49,
+   "median_abs_gap": 22.44897959183674
+  }
+ ],
+ "coverage": {
+  "zone": {
+   "coef": -0.24794501898692783,
+   "t": -6.497246479877372,
+   "n": 2493
+  },
+  "man": {
+   "coef": 0.06420724886054922,
+   "t": 1.1685732214861604,
+   "n": 652
+  },
+  "interaction_t": -2.8553143943845374,
+  "zone_habitual_t": 0.37916706777761716,
+  "man_habitual_t": 0.23862566133533764
+ },
+ "brake_trait_vs_separation": {
+  "n": 58,
+  "raw_rho": -0.2506690454950937,
+  "role_t": -2.7854308281186464,
+  "role_team_season_t": -2.6784297706391724
+ }
+}
