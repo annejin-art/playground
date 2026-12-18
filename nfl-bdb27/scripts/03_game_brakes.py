@@ -12,9 +12,9 @@ rows = []
 for yr in (2023, 2024, 2025):
     g = (pl.scan_csv(f"{D}/game_tracking_{yr}.csv", infer_schema_length=50000, null_values="NA")
          .join(keys.lazy(), on=["game_id","play_id","nfl_id"], how="semi")
-         .select("game_id","play_id","nfl_id","time","s","event").sort("game_id","play_id","nfl_id","time").collect())
+         .select("game_id","play_id","nfl_id","time","s","x","y","event").sort("game_id","play_id","nfl_id","time").collect())
     for (gid, pid, nid), f in g.group_by(["game_id","play_id","nfl_id"], maintain_order=True):
-        ev = f["event"].to_list(); s = f["s"].to_numpy()
+        ev = f["event"].to_list(); s = f["s"].to_numpy(); xs = f["x"].to_numpy(); ys = f["y"].to_numpy()
         if "ball_snap" not in ev: continue
         i0 = ev.index("ball_snap")
         pf = next((i for i, e in enumerate(ev) if e in ("pass_forward","pass_shovel")), None)
@@ -22,7 +22,7 @@ for yr in (2023, 2024, 2025):
         b = brake_event(s[i0:i1])
         if b:
             rows.append(dict(game_id=gid, play_id=pid, nfl_id=nid, season=yr,
-                             brake_onset_t=b["onset_idx"]*0.1, throw_t=(pf - i0)*0.1 if pf is not None else None,
+                             brake_onset_t=b["onset_idx"]*0.1, depth_onset=float(abs(xs[i0+b["onset_idx"]]-xs[i0])), lat_onset=float(abs(ys[i0+b["onset_idx"]]-ys[i0])), depth_stop=float(abs(xs[i0+b["min_idx"]]-xs[i0])), throw_t=(pf - i0)*0.1 if pf is not None else None,
                              **{k:v for k,v in b.items() if not k.endswith("idx")}))
     print(yr, len(rows), flush=True)
 out = pl.DataFrame(rows).join(pp, on=["game_id","play_id","nfl_id"], how="left")
