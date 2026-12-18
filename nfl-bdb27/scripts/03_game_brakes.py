@@ -4,7 +4,7 @@ D = sys.argv[1]; ROUTES = sys.argv[4].split(",")
 cr = pl.read_csv(f"{D}/combine_results.csv", null_values="NA", infer_schema_length=10000)
 wr = cr.filter(pl.col("combine_position")=="WR")["nfl_id"]
 pp = (pl.scan_csv(f"{D}/player_play.csv", infer_schema_length=50000, null_values="NA")
-      .filter(pl.col("route_ran").is_in(ROUTES) & pl.col("nfl_id").is_in(wr.implode()) & (pl.col("play_nullified_by_penalty")=="N"))
+      .filter(pl.col("route_ran").is_in(ROUTES) & pl.col("nfl_id").is_in(wr.implode()) & (pl.col("play_nullified_by_penalty")=="N") & pl.col("game_id").is_in(pl.read_csv(f"{D}/games.csv").filter(pl.col("season_type")=="REG")["game_id"].implode()))
       .select("game_id","play_id","nfl_id","route_ran","separation_at_pass_forward","cushion","team_coverage_man_zone","target","pass_result","rec_yards","yards_after_catch","down","yards_to_go","receiver_alignment","lined_up_position","dropback_duration")
       .collect())
 keys = pp.select("game_id","play_id","nfl_id")

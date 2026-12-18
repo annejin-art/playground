@@ -19,7 +19,7 @@ for r in ["HITCH","OUT","IN"]:
         s, p, n = share(q, y, "v_entry + depth_onset"); print(f"  {r:5s} {y:10s} share={s:.3f} players={p} snaps={n}")
 # positive control: per-play speed features for all WR pass routes
 pp = (pl.scan_csv(f"{D}/player_play.csv", infer_schema_length=50000, null_values="NA")
-      .filter(pl.col("route_ran").is_not_null() & pl.col("nfl_id").is_in(wr["nfl_id"].implode()) & (pl.col("play_nullified_by_penalty")=="N"))
+      .filter(pl.col("route_ran").is_not_null() & pl.col("nfl_id").is_in(wr["nfl_id"].implode()) & (pl.col("play_nullified_by_penalty")=="N") & pl.col("game_id").is_in(pl.read_csv(f"{D}/games.csv").filter(pl.col("season_type")=="REG")["game_id"].implode()))
       .select("game_id","play_id","nfl_id","route_ran","lined_up_position","separation_at_pass_forward","team_abbr").collect())
 frames = []
 for yr in (2023, 2024, 2025):
